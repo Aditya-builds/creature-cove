@@ -1,0 +1,97 @@
+# Architecture
+
+Creature Cove is a React app. The world is data. Rendering is a view of that data. Those two sides do not import each other in the wrong direction: `src/game` never imports `src/render` or `three`.
+
+## Folder structure
+
+```
+src/
+  main.tsx                 app entry
+  App.tsx                  canvas shell, HUD, WebGL error boundary
+  styles/global.css
+  game/
+    config/                palette, layout, camera, lighting, performance budgets
+    world/                 seeded generation: height, terrain, scatter, village
+    state/                 Zustand store (seed today, sim state later)
+    player/                reserved
+    creatures/             reserved
+    inventory/             reserved
+    simulation/            reserved
+  render/
+    Scene.tsx              wires the view together
+    world/                 React context that holds one generated WorldLayout
+    camera/                orbit rig
+    lighting/
+    sky/                   gradient sky, drifting clouds, birds
+    water/                 animated low-poly ocean
+    terrain/               island mesh
+    vegetation/            instanced trees and ground cover
+    props/                 instanced rocks
+    village/               cottages and plaza
+    landmarks/             dock, boat, sign, lanterns, picnic
+    geometry/              prototype meshes and buffer upload
+    instancing/            shared InstancedMesh helper
+    physics/               static Rapier trimesh
+    player/                reserved
+    creatures/             reserved
+  ui/                      HUD only, for now
+docs/
+  ARCHITECTURE.md
+  ROADMAP.md
+```
+
+`src/game/player`, `creatures`, `inventory`, and `simulation` are empty on purpose. Milestone 1 does not invent those systems. The matching `src/render/player` and `src/render/creatures` folders are the future home of their meshes.
+
+## Data flow
+
+```
+seed (Zustand)
+  -> generateWorld(seed)          pure TypeScript, no Three.js
+  -> WorldLayout                  positions, colors, placements
+  -> WorldProvider                memoized React context inside the canvas
+  -> render components            upload buffers, instance matrices, lights
+```
+
+`generateWorld` is deterministic. The same seed rebuilds the same cove: a mulberry32 RNG plus value noise, with landmarks (plaza, cottages, path, dock) art-directed in `game/config/layout.ts` and the dressing (trees, rocks, flowers) scattered around them.
+
+Terrain colors are stored as sRGB floats in `MeshData` and converted to linear when the buffer is uploaded. Authored hex colors on materials go through `THREE.Color`, which does the same conversion. That keeps the pastel palette from washing out.
+
+Gameplay code that needs the ground later should raycast the Rapier trimesh. `sampleHeight` is the analytic function the mesh was built from, and it is close, but the collider matches the triangles the camera sees.
+
+## What lives where
+
+| Concern | Home |
+| --- | --- |
+| Colors, island radius, cottage plans | `game/config` |
+| Height, biomes, mesh triangles, scatter | `game/world` |
+| Seed and future clock / selection | `game/state/useCoveStore.ts` |
+| Meshes, materials, shaders, shadows | `src/render` |
+| Labels and prompts | `src/ui` |
+
+Sky, clouds, and birds stay next to their renderer. They are atmosphere, not things a creature will path around. A dock, a cottage, and a tree are layout, so their positions are generated in `game/`.
+
+## Performance budget
+
+Target: a comfortable frame on a 4 GB laptop GPU, and something that still runs if the GPU is integrated.
+
+- Device pixel ratio capped at 1.5
+- One shadow-casting directional light, 2048 map, PCF (Three r182 removed the old soft-PCF path)
+- No postprocessing
+- Terrain is one low-poly mesh (~4k triangles), faceted by unwelding faces so each face is a flat color
+- Trees, rocks, grass, flowers, bushes, reeds, mushrooms, shells, and stepping stones are `InstancedMesh` draws
+- Tree and flower prototypes are merged geometries
+- Grass, flowers, and reeds sway in a tiny vertex shader. They do not cast shadows
+- Water is one coarse plane with a custom shader (displacement, faceted lighting, shore foam). No transparency, so there is no sorting cost
+- Physics is a single fixed trimesh. Nothing dynamic ticks in this milestone
+
+`@react-three/drei` supplies the orbit controls. Rapier is loaded with `React.lazy` so its WASM runtime is a separate chunk and the island can draw before that chunk finishes.
+
+`@dimforge/rapier3d-compat` 0.19.2 still passes raw WASM bytes into wasm-bindgen's initializer, which logs a deprecation warning. `@react-three/rapier` calls that initializer. `IslandPhysics` ignores that one message. It does not swallow other warnings.
+
+## Adding a creature later
+
+1. Describe the species in `src/game/creatures` (data: needs, size, preferred biome).
+2. Spawn placements from `sampleSurface` / the trimesh, the same way trees are scattered.
+3. Draw them from `src/render/creatures` with an instanced mesh if many share a mesh.
+4. Put needs and the clock in the Zustand store. Do not put per-frame motion in the store.
+5. Move them with Rapier dynamic bodies parented to the visual group, once a player can meet them.
