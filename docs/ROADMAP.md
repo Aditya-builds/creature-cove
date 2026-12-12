@@ -32,10 +32,16 @@ Explicitly not in this milestone: creatures, inventory, crafting, day/night, aud
 
 ## Milestone 3 — Creatures
 
+Implemented:
+
 - Species records and spawn tables in `src/game/creatures`
-- A handful of cozy creatures placed by biome (forest, beach, meadow)
-- Idle motion only: wander inside a radius, react to nothing yet
-- Instanced or small unique meshes in `src/render/creatures`
+- Deterministic rabbit, fox, deer, and turtle homes from the island seed
+- Rabbits on the meadow and forest edges, foxes in the forest, deer in forest clearings, turtles on the beach
+- Low-poly models with idle motion and wandering inside a species radius
+- Habitat checks that keep creatures on the island and out of the ocean
+- Shared geometries and materials in `src/render/creatures`
+
+Explicitly not in this milestone: interactions, inventory, conversations, crafting, day/night, audio, save games.
 
 ## Milestone 4 — Hands and pockets
 

@@ -14,7 +14,7 @@ src/
     world/                 seeded generation: height, terrain, scatter, village
     state/                 Zustand store (seed today, sim state later)
     player/                movement, capsule size, and shared pose
-    creatures/             reserved
+    creatures/             species, seeded spawns, and wandering
     inventory/             reserved
     simulation/            reserved
   render/
@@ -33,14 +33,14 @@ src/
     instancing/            shared InstancedMesh helper
     physics/               static Rapier trimesh and walkable prop colliders
     player/                kinematic character and low-poly mesh
-    creatures/             reserved
+    creatures/             shared low-poly creature models
   ui/                      HUD only, for now
 docs/
   ARCHITECTURE.md
   ROADMAP.md
 ```
 
-`src/game/creatures`, `inventory`, and `simulation` stay empty until those milestones. Player motion lives in `src/game/player` and does not import Three.js. The matching mesh and Rapier body live in `src/render/player`.
+`src/game/inventory` and `simulation` stay empty until those milestones. Player motion lives in `src/game/player` and does not import Three.js. The matching mesh and Rapier body live in `src/render/player`. Creature homes and wandering live in `src/game/creatures`. Their meshes live in `src/render/creatures`. Per-frame creature motion stays outside Zustand.
 
 ## Data flow
 
@@ -84,15 +84,16 @@ Target: a comfortable frame on a 4 GB laptop GPU, and something that still runs 
 - Water is one coarse plane with a custom shader (displacement, faceted lighting, shore foam). No transparency, so there is no sorting cost
 - Physics is a fixed terrain trimesh, a few static prop colliders, and one kinematic capsule
 - The player uses Rapier's character controller for slopes, steps, and ground snap
+- Creatures reuse shared geometries and cached materials. A small population wanders without physics bodies
 
 `@react-three/drei` supplies the orbit controls. Rapier is loaded with `React.lazy` so its WASM runtime is a separate chunk and the island can draw before that chunk finishes.
 
 `@dimforge/rapier3d-compat` 0.19.2 still passes raw WASM bytes into wasm-bindgen's initializer, which logs a deprecation warning. `@react-three/rapier` calls that initializer. `IslandPhysics` ignores that one message. It does not swallow other warnings.
 
-## Adding a creature later
+## Creatures
 
-1. Describe the species in `src/game/creatures` (data: needs, size, preferred biome).
-2. Spawn placements from `sampleSurface` / the trimesh, the same way trees are scattered.
-3. Draw them from `src/render/creatures` with an instanced mesh if many share a mesh.
-4. Put needs and the clock in the Zustand store. Do not put per-frame motion in the store.
-5. Move them with Rapier dynamic bodies parented to the visual group, once a player can meet them.
+1. Species records in `src/game/creatures` describe count, habitat, wander radius, and speed.
+2. `spawnCreatures` places homes from the island seed with `sampleSurface`, the same way trees are scattered.
+3. `stepCreatures` idles and wanders inside that radius, and rejects ocean, shore drop-off, and settlement blocked points.
+4. `src/render/creatures` draws each animal from shared geometries. Per-frame motion stays outside Zustand.
+5. Later interaction can give creatures needs, and Rapier bodies once a player can meet them.

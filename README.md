@@ -1,6 +1,6 @@
 # Creature Cove
 
-A cozy, stylized low-poly island you can walk in the browser. Cottages, a plaza, a forest, a beach, a dock, and the sea. Creatures and an inventory come later, and the folders are already waiting for them.
+A cozy, stylized low-poly island you can walk in the browser. Cottages, a plaza, a forest, a beach, a dock, and the sea. Rabbits, foxes, deer, and turtles wander their habitats. An inventory comes later.
 
 The scene is built to feel at home on a laptop GPU (tested against the budget of an RTX 3050 Ti with 4 GB of VRAM): one shadow map, instanced trees and rocks, a capped pixel ratio, and no postprocessing stack.
 
@@ -33,7 +33,7 @@ No accounts, no network APIs, no paid assets. `npm install` and `npm run dev` ar
 - Scroll to zoom
 - O toggles the island orbit camera
 
-The follow camera stays behind the character. The orbit view is a fallback for looking over the whole cove.
+The follow camera stays behind the character. The orbit view is a fallback for looking over the whole cove. Creatures idle and wander on their own. They do not react to the player yet.
 
 ## Where to read next
 
