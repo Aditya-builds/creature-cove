@@ -31,6 +31,15 @@ type CoveState = {
   setDayLength: (seconds: number) => void;
   setTimeOfDay: (time: number) => void;
   setDayPeriod: (period: DayPeriod, paused: boolean) => void;
+  applySavedState: (saved: {
+    seed: number;
+    inventory: InventoryStack[];
+    collectedIds: string[];
+    paused: boolean;
+    speed: number;
+    dayLength: number;
+    time: number;
+  }) => void;
 };
 
 let noticeSerial = 0;
@@ -92,4 +101,22 @@ export const useCoveStore = create<CoveState>((set, get) => ({
     set({ dayPeriod: period });
   },
   setDayPeriod: (period, paused) => set({ dayPeriod: period, clockPaused: paused }),
+  applySavedState: (saved) => {
+    clockRuntime.time = wrapTime(saved.time);
+    const period = dayPeriod(clockRuntime.time);
+    clockRuntime.period = period;
+    clockRuntime.pausedShown = saved.paused;
+    set({
+      seed: saved.seed,
+      inventory: saved.inventory,
+      collectedIds: saved.collectedIds,
+      clockPaused: saved.paused,
+      clockSpeed: Number.isFinite(saved.speed) ? Math.max(0, saved.speed) : CLOCK.speed,
+      dayLength: saved.dayLength > 0 ? saved.dayLength : CLOCK.dayLength,
+      dayPeriod: period,
+      focus: null,
+      notice: null,
+      inventoryOpen: false,
+    });
+  },
 }));

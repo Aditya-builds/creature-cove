@@ -33,7 +33,7 @@ class SceneBoundary extends Component<{ children: ReactNode }, BoundaryState> {
   }
 }
 
-export function App() {
+export function App({ startupMessage = '' }: { startupMessage?: string }) {
   return (
     <div className="app">
       <SceneBoundary>
@@ -61,7 +61,7 @@ export function App() {
           <Scene />
         </Canvas>
       </SceneBoundary>
-      <Hud />
+      <Hud startupMessage={startupMessage} />
     </div>
   );
 }

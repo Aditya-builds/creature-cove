@@ -19,6 +19,7 @@ src/
     interaction/           proximity use of landmarks and collectibles
     collectibles/          seeded shell, flower, and mushroom placements
     simulation/            local day clock and atmosphere sampling
+    save/                  versioned localStorage save, validation, and migration
   render/
     Scene.tsx              wires the view together
     world/                 React context that holds one generated WorldLayout
@@ -67,6 +68,7 @@ Gameplay code that needs the ground later should raycast the Rapier trimesh. `sa
 | Colors, island radius, cottage plans | `game/config` |
 | Height, biomes, mesh triangles, scatter | `game/world` |
 | Seed, inventory, collected ids, and clock settings | `game/state/useCoveStore.ts` |
+| Versioned save, validation, and migration | `game/save` |
 | Meshes, materials, shaders, shadows | `src/render` |
 | Labels and prompts | `src/ui` |
 

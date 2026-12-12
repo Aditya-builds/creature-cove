@@ -79,9 +79,51 @@ Limitations:
 
 ## Milestone 6 — Remember the island
 
-- Save seed plus sim state to `localStorage`
-- Version the save so a later milestone can migrate it
+Implemented:
+
+- A versioned local save in `src/game/save`, stored under `creature-cove.save` in `localStorage`
+- The save records the world seed, player position and facing, inventory, collected ids, time of day, pause, speed, and day length
+- Startup restores a valid save, including collected items that should stay removed
+- Missing saves start a fresh island; malformed or unsupported saves are rejected and left in storage
+- The HUD has Save and Load buttons, with confirmation before a load replaces current progress
+
+Save format, version 1:
+
+```
+{
+  version: 1,
+  seed,
+  player: { x, y, z, facing },
+  inventory: [{ id, quantity }],
+  collectedIds: string[],
+  clock: { time, paused, speed, dayLength }
+}
+```
+
+Versioning:
+
+- Current writes use version 1
+- Version 0, a pre-release shape with clock fields beside the seed, migrates into version 1
+- Newer or unknown versions are rejected
+- A write happens only after the snapshot validates, so invalid data does not replace a stored save
+
+Verified:
+
+- `npm test` passed 13 tests, including save serialization, validation, migration, and storage failure
+- Typecheck, lint, and the production build passed
+- Saving and loading restored seed, inventory, collected ids, clock, and player position
+- Reloading the page restored the previous save
+- Corrupted and unsupported saves started or kept a fresh island
+- Walking, creatures, pickup, and time of day still worked after the save checks
+
+Limitations:
+
+- Saving is manual; unsaved progress is not kept across a reload
+- There is one save slot
+- Creature positions, camera look, and whether the pocket is open are not saved
 - Still no backend
+
+Explicitly not in this milestone: audio, weather, seasons, crafting, human NPCs.
 
 ## Milestone 7 — Feel
 

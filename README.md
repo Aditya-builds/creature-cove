@@ -22,7 +22,7 @@ Other scripts:
 | `npm run preview` | Serve the production build |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint, warnings treated as errors |
-| `npm test` | Clock unit tests |
+| `npm test` | Clock and save unit tests |
 
 No accounts, no network APIs, no paid assets. `npm install` and `npm run dev` are the whole setup.
 
@@ -33,6 +33,7 @@ No accounts, no network APIs, no paid assets. `npm install` and `npm run dev` ar
 - E uses the nearest cottage, sign, boat, or collectible
 - I opens and closes the pocket
 - P pauses and resumes the day clock
+- Save stores the island locally; Load restores it after confirmation
 - Drag to rotate the follow camera
 - Scroll to zoom
 - O toggles the island orbit camera

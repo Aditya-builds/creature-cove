@@ -1,9 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ITEMS } from '../game/inventory/items';
+import { loadGame, saveGame } from '../game/save/session';
 import { periodLabel } from '../game/simulation/clock';
 import { useCoveStore } from '../game/state/useCoveStore';
 
-export function Hud() {
+export function Hud({ startupMessage = '' }: { startupMessage?: string }) {
   const focus = useCoveStore((state) => state.focus);
   const inventory = useCoveStore((state) => state.inventory);
   const inventoryOpen = useCoveStore((state) => state.inventoryOpen);
@@ -11,12 +12,35 @@ export function Hud() {
   const clearNotice = useCoveStore((state) => state.clearNotice);
   const dayPeriod = useCoveStore((state) => state.dayPeriod);
   const clockPaused = useCoveStore((state) => state.clockPaused);
+  const [saveStatus, setSaveStatus] = useState(startupMessage);
+  const [confirmLoad, setConfirmLoad] = useState(false);
 
   useEffect(() => {
     if (!notice) return;
     const handle = window.setTimeout(() => clearNotice(notice.id), 2400);
     return () => window.clearTimeout(handle);
   }, [notice, clearNotice]);
+
+  useEffect(() => {
+    if (!saveStatus || confirmLoad) return;
+    const handle = window.setTimeout(() => setSaveStatus(''), 2800);
+    return () => window.clearTimeout(handle);
+  }, [saveStatus, confirmLoad]);
+
+  const onSave = () => {
+    setConfirmLoad(false);
+    setSaveStatus(saveGame().message);
+  };
+
+  const onLoad = () => {
+    setConfirmLoad(true);
+    setSaveStatus('Load the saved island? Current progress will be replaced.');
+  };
+
+  const onConfirmLoad = () => {
+    setConfirmLoad(false);
+    setSaveStatus(loadGame().message);
+  };
 
   return (
     <div className="hud">
@@ -29,6 +53,32 @@ export function Hud() {
         {periodLabel(dayPeriod)}
         {clockPaused ? ' · paused' : ''}
       </p>
+
+      <div className="save-panel">
+        <button type="button" onClick={onSave}>
+          Save
+        </button>
+        <button type="button" onClick={onLoad}>
+          Load
+        </button>
+        {confirmLoad ? (
+          <div className="save-confirm">
+            <button type="button" onClick={onConfirmLoad}>
+              Confirm load
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setConfirmLoad(false);
+                setSaveStatus('Load cancelled.');
+              }}
+            >
+              Cancel
+            </button>
+          </div>
+        ) : null}
+        {saveStatus ? <p className="save-status">{saveStatus}</p> : null}
+      </div>
 
       {inventoryOpen ? (
         <section className="pocket" aria-label="Inventory">
@@ -61,7 +111,7 @@ export function Hud() {
       {notice ? <p className="notice">{notice.text}</p> : null}
 
       <p className="hint">
-        WASD to walk · Space to jump · E to use · I for pockets · P to pause time · Drag to look · Scroll to zoom · O for orbit view
+        WASD to walk · Space to jump · E to use · I for pockets · P to pause time · Save keeps this island · Drag to look · Scroll to zoom · O for orbit view
       </p>
     </div>
   );

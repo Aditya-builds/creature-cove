@@ -177,6 +177,46 @@ body {
   font: inherit;
 }
 
+.save-panel {
+  position: absolute;
+  top: 118px;
+  left: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 220px;
+  pointer-events: auto;
+}
+
+.save-panel button {
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 12px;
+  background: var(--cream);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(92, 70, 54, 0.12);
+}
+
+.save-confirm {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.save-status {
+  width: 100%;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--cream);
+  font-size: 12px;
+  line-height: 1.35;
+  box-shadow: 0 8px 24px rgba(92, 70, 54, 0.12);
+}
+
 .notice {
   position: absolute;
   left: 50%;
@@ -224,6 +264,11 @@ body {
     top: 12px;
     right: 12px;
     width: 160px;
+  }
+
+  .save-panel {
+    top: 96px;
+    left: 12px;
   }
 
   .prompt {

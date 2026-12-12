@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import type { KinematicCharacterController } from '@dimforge/rapier3d-compat';
 import { capsuleHalfExtent, PLAYER } from '../../game/player/config';
 import { createMotion, stepMotion } from '../../game/player/movement';
+import { playerRestore } from '../../game/player/restore';
 import { playerView, resetPlayerView } from '../../game/player/view';
 import { useWorld } from '../world/useWorld';
 import { Character } from './Character';
@@ -16,6 +17,26 @@ export function Player() {
   const { plaza } = useWorld();
   const motion = useMemo(() => createMotion(), []);
   const controllerRef = useRef<KinematicCharacterController | null>(null);
+  const appliedRestore = useRef(0);
+
+  const applySavedPose = useRef<() => boolean>(() => false);
+  applySavedPose.current = () => {
+    const pose = playerRestore.pose;
+    const rigid = body.current;
+    if (!pose || !rigid) return false;
+    rigid.setTranslation({ x: pose.x, y: pose.y, z: pose.z }, true);
+    rigid.setNextKinematicTranslation({ x: pose.x, y: pose.y, z: pose.z });
+    playerView.x = pose.x;
+    playerView.y = pose.y;
+    playerView.z = pose.z;
+    playerView.facing = pose.facing;
+    motion.facing = pose.facing;
+    motion.vx = 0;
+    motion.vy = 0;
+    motion.vz = 0;
+    appliedRestore.current = playerRestore.serial;
+    return true;
+  };
   const spawn = useMemo(() => {
     const y = plaza.position[1] + capsuleHalfExtent() + 0.08;
     return {
@@ -38,6 +59,7 @@ export function Player() {
     controller.setApplyImpulsesToDynamicBodies(false);
     controllerRef.current = controller;
     resetPlayerView(spawn.x, spawn.y, spawn.z);
+    if (playerRestore.pose) applySavedPose.current();
     return () => {
       world.removeCharacterController(controller);
       controllerRef.current = null;
@@ -54,6 +76,10 @@ export function Player() {
     const rigid = body.current;
     const controller = controllerRef.current;
     if (!rigid || !controller || rigid.numColliders() < 1) return;
+    if (playerRestore.pose && playerRestore.serial !== appliedRestore.current) {
+      applySavedPose.current();
+      return;
+    }
 
     const dt = world.timestep;
     const step = stepMotion(
