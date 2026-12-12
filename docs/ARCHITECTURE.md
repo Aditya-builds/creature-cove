@@ -13,14 +13,14 @@ src/
     config/                palette, layout, camera, lighting, performance budgets
     world/                 seeded generation: height, terrain, scatter, village
     state/                 Zustand store (seed today, sim state later)
-    player/                reserved
+    player/                movement, capsule size, and shared pose
     creatures/             reserved
     inventory/             reserved
     simulation/            reserved
   render/
     Scene.tsx              wires the view together
     world/                 React context that holds one generated WorldLayout
-    camera/                orbit rig
+    camera/                follow rig, with the orbit camera as a fallback
     lighting/
     sky/                   gradient sky, drifting clouds, birds
     water/                 animated low-poly ocean
@@ -31,8 +31,8 @@ src/
     landmarks/             dock, boat, sign, lanterns, picnic
     geometry/              prototype meshes and buffer upload
     instancing/            shared InstancedMesh helper
-    physics/               static Rapier trimesh
-    player/                reserved
+    physics/               static Rapier trimesh and walkable prop colliders
+    player/                kinematic character and low-poly mesh
     creatures/             reserved
   ui/                      HUD only, for now
 docs/
@@ -40,7 +40,7 @@ docs/
   ROADMAP.md
 ```
 
-`src/game/player`, `creatures`, `inventory`, and `simulation` are empty on purpose. Milestone 1 does not invent those systems. The matching `src/render/player` and `src/render/creatures` folders are the future home of their meshes.
+`src/game/creatures`, `inventory`, and `simulation` stay empty until those milestones. Player motion lives in `src/game/player` and does not import Three.js. The matching mesh and Rapier body live in `src/render/player`.
 
 ## Data flow
 
@@ -82,7 +82,8 @@ Target: a comfortable frame on a 4 GB laptop GPU, and something that still runs 
 - Tree and flower prototypes are merged geometries
 - Grass, flowers, and reeds sway in a tiny vertex shader. They do not cast shadows
 - Water is one coarse plane with a custom shader (displacement, faceted lighting, shore foam). No transparency, so there is no sorting cost
-- Physics is a single fixed trimesh. Nothing dynamic ticks in this milestone
+- Physics is a fixed terrain trimesh, a few static prop colliders, and one kinematic capsule
+- The player uses Rapier's character controller for slopes, steps, and ground snap
 
 `@react-three/drei` supplies the orbit controls. Rapier is loaded with `React.lazy` so its WASM runtime is a separate chunk and the island can draw before that chunk finishes.
 

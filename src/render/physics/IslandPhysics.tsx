@@ -1,6 +1,9 @@
 import { Physics, RigidBody, TrimeshCollider } from '@react-three/rapier';
 import { useMemo } from 'react';
+import { CoveCamera } from '../camera/CoveCamera';
+import { Player } from '../player/Player';
 import { useWorld } from '../world/useWorld';
+import { WalkColliders } from './WalkColliders';
 
 /**
  * @dimforge/rapier3d-compat 0.19.2 still passes raw WASM bytes into
@@ -21,8 +24,8 @@ console.warn = (...args: Parameters<typeof console.warn>) => {
 };
 
 /**
- * Static trimesh only. Nothing dynamic runs in this milestone; the collider
- * is the ground future characters and creatures will stand on.
+ * Static island trimesh plus the kinematic player. The character controller
+ * stands on the same triangles the camera sees, including plaza slopes.
  */
 export function IslandPhysics() {
   const { terrain } = useWorld();
@@ -38,6 +41,9 @@ export function IslandPhysics() {
       <RigidBody type="fixed" colliders={false} friction={1}>
         <TrimeshCollider args={[collider.vertices, collider.indices]} />
       </RigidBody>
+      <WalkColliders />
+      <Player />
+      <CoveCamera />
     </Physics>
   );
 }

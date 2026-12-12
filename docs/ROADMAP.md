@@ -19,10 +19,16 @@ Explicitly not in this milestone: a player, creatures, inventory, crafting, day/
 
 ## Milestone 2 — Walk the cove
 
+Implemented:
+
 - Third-person character in `src/game/player` and `src/render/player`
-- A kinematic or dynamic Rapier body on the existing trimesh
-- Camera that follows, with the orbit rig as a fallback
-- Footing on slopes, the dock, and the plaza
+- WASD movement with acceleration, deceleration, and jumping
+- A kinematic Rapier capsule and character controller on the existing trimesh
+- Follow camera with mouse rotation, plus the orbit rig as a fallback (`O`)
+- Footing on slopes, the dock deck, and the plaza
+- Procedural idle, walk, and jump poses
+
+Explicitly not in this milestone: creatures, inventory, crafting, day/night, audio, save games.
 
 ## Milestone 3 — Creatures
 

@@ -1,17 +1,19 @@
 import { OrbitControls } from '@react-three/drei';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { useLayoutEffect, useRef, type ComponentRef } from 'react';
 import { CAMERA } from '../../game/config/camera';
 
 export function OrbitCamera() {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
+  const { camera } = useThree();
 
   useLayoutEffect(() => {
     const orbit = controls.current;
     if (!orbit) return;
+    camera.position.set(CAMERA.position[0], CAMERA.position[1], CAMERA.position[2]);
     orbit.target.set(CAMERA.target[0], CAMERA.target[1], CAMERA.target[2]);
     orbit.update();
-  }, []);
+  }, [camera]);
 
   useFrame(() => {
     const orbit = controls.current;

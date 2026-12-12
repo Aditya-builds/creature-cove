@@ -3,7 +3,6 @@ import { lazy, Suspense } from 'react';
 import { PALETTE } from '../game/config/palette';
 import { PERFORMANCE } from '../game/config/performance';
 import { swayTime } from './materials';
-import { OrbitCamera } from './camera/OrbitCamera';
 import { Landmarks } from './landmarks/Landmarks';
 import { Lights } from './lighting/Lights';
 import { Rocks } from './props/Rocks';
@@ -46,7 +45,6 @@ export function Scene() {
       <Suspense fallback={null}>
         <IslandPhysics />
       </Suspense>
-      <OrbitCamera />
     </WorldProvider>
   );
 }

@@ -1,6 +1,6 @@
 # Creature Cove
 
-A cozy, stylized low-poly island you can orbit in the browser. This is the first milestone: the place itself. Cottages, a plaza, a forest, a beach, and the sea. Creatures, a player, and an inventory come later, and the folders are already waiting for them.
+A cozy, stylized low-poly island you can walk in the browser. Cottages, a plaza, a forest, a beach, a dock, and the sea. Creatures and an inventory come later, and the folders are already waiting for them.
 
 The scene is built to feel at home on a laptop GPU (tested against the budget of an RTX 3050 Ti with 4 GB of VRAM): one shadow map, instanced trees and rocks, a capped pixel ratio, and no postprocessing stack.
 
@@ -25,13 +25,15 @@ Other scripts:
 
 No accounts, no network APIs, no paid assets. `npm install` and `npm run dev` are the whole setup.
 
-## Look around
+## Walk around
 
-- Drag to orbit
+- WASD or arrow keys to walk
+- Space to jump
+- Drag to rotate the follow camera
 - Scroll to zoom
-- Right-drag to pan
+- O toggles the island orbit camera
 
-The camera stays aimed at the island.
+The follow camera stays behind the character. The orbit view is a fallback for looking over the whole cove.
 
 ## Where to read next
 
