@@ -49,6 +49,12 @@ export type NpcState = {
   phase: number;
   timer: number;
   moving: boolean;
+  cottageIndex: number;
+  inside: boolean;
+  indoorX: number;
+  indoorZ: number;
+  indoorTargetX: number;
+  indoorTargetZ: number;
 };
 
 export type DialogueLine = {

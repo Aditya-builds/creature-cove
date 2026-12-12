@@ -1,3 +1,6 @@
+import { residentPose } from '../interiors/indoor';
+import { interiorExit } from '../interiors/layout';
+import { enterCottage, exitCottage, interiorRuntime } from '../interiors/visit';
 import { conversationRuntime } from '../npcs/conversation';
 import { npcRuntime } from '../npcs/simulate';
 import { residentById } from '../npcs/residents';
@@ -6,6 +9,8 @@ import { playerView } from '../player/view';
 import { useCoveStore } from '../state/useCoveStore';
 import { findNearestInteractable } from './query';
 import type { Interactable, InteractionFocus } from './types';
+
+const COTTAGE_NAMES = ['Coral cottage', 'Butter cottage', 'Lilac cottage'] as const;
 
 /** Live interaction targets. Updated from the frame loop, not stored per frame. */
 export const interactionRuntime = {
@@ -28,26 +33,53 @@ function available(item: Interactable): boolean {
 }
 
 function npcItems(): Interactable[] {
-  return npcRuntime.residents.map((npc) => ({
-    id: npc.id,
-    kind: 'npc' as const,
-    x: npc.x,
-    y: npc.y,
-    z: npc.z,
-    radius: 2.15,
-    label: npc.name,
-    description: residentById(npc.id)?.personality ?? npc.name,
-    action: `Talk to ${npc.name}`,
-  }));
+  return npcRuntime.residents.flatMap((npc) => {
+    const pose = residentPose(npc, interiorRuntime.cottageIndex);
+    if (!pose.visible) return [];
+    return [
+      {
+        id: npc.id,
+        kind: 'npc' as const,
+        x: pose.x,
+        y: pose.y,
+        z: pose.z,
+        radius: 2.15,
+        label: npc.name,
+        description: residentById(npc.id)?.personality ?? npc.name,
+        action: `Talk to ${npc.name}`,
+      },
+    ];
+  });
 }
 
 function nearbyItems(): Interactable[] {
-  return [...interactionRuntime.items, ...npcItems()];
+  const inside = interiorRuntime.cottageIndex;
+  if (inside === null) return [...interactionRuntime.items, ...npcItems()];
+  const exit = interiorExit(inside);
+  return [
+    {
+      id: 'cottage-exit',
+      kind: 'exit',
+      x: exit.x,
+      y: playerView.y,
+      z: exit.z,
+      radius: 1.45,
+      label: COTTAGE_NAMES[inside] ?? 'Cottage',
+      description: 'Step back outside.',
+      action: 'Leave the cottage',
+    },
+    ...npcItems(),
+  ];
 }
 
 /** A resident standing close by takes the prompt, even beside a cottage door. */
 function selectInteractable(): Interactable | null {
   const items = nearbyItems();
+  if (interiorRuntime.cottageIndex !== null) {
+    const exit = items.find((item) => item.kind === 'exit');
+    if (exit && Math.hypot(exit.x - playerView.x, exit.z - playerView.z) <= 1.25) return exit;
+    return findNearestInteractable(items, playerView.x, playerView.z, available);
+  }
   const closeResident = findNearestInteractable(
     items.filter((item) => item.kind === 'npc'),
     playerView.x,
@@ -82,6 +114,22 @@ export function interactNearest(): boolean {
   if (!nearest) return false;
   if (nearest.kind === 'npc') {
     useCoveStore.getState().startConversation(nearest.id as NpcId);
+    return true;
+  }
+  if (nearest.kind === 'cottage') {
+    const index = Number(nearest.id.replace('cottage-', ''));
+    enterCottage(index, {
+      x: playerView.x,
+      y: playerView.y,
+      z: playerView.z,
+      facing: playerView.facing,
+    });
+    interactionRuntime.nearestId = null;
+    return true;
+  }
+  if (nearest.kind === 'exit') {
+    exitCottage();
+    interactionRuntime.nearestId = null;
     return true;
   }
   if (nearest.kind === 'collectible' && nearest.itemId) {

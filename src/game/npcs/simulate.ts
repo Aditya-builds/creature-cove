@@ -2,6 +2,7 @@ import { mulberry32 } from '../world/rng';
 import type { WorldLayout } from '../world/types';
 import { dayPeriod } from '../simulation/clock';
 import { createNoise } from '../world/noise';
+import { leaveIndoors, placeIndoors, stepIndoors } from '../interiors/indoor';
 import { canNpcStand, npcGroundHeight, type NpcContext } from './habitat';
 import { cottageHome, RESIDENTS, residentById, routineFor } from './residents';
 import type { NpcState } from './types';
@@ -32,7 +33,7 @@ export function createResidents(world: WorldLayout, time: number): NpcState[] {
     const startHome = routine === 'home' || routine === 'leave';
     const x = startHome ? home.x : activityX;
     const z = startHome ? home.z : activityZ;
-    return {
+    const person = {
       id: def.id,
       name: def.name,
       x,
@@ -50,7 +51,15 @@ export function createResidents(world: WorldLayout, time: number): NpcState[] {
       phase: index * 0.7,
       timer: 0.4 + index * 0.3,
       moving: false,
+      cottageIndex: def.cottageIndex,
+      inside: false,
+      indoorX: 0,
+      indoorZ: 1.35,
+      indoorTargetX: 0,
+      indoorTargetZ: 0.2,
     };
+    if (routine === 'home') placeIndoors(person);
+    return person;
   });
 }
 
@@ -135,6 +144,7 @@ export function stepResidents(
   time: number,
   dt: number,
   rng: () => number,
+  seed = 481516,
 ): void {
   const step = Math.min(Math.max(dt, 0), 0.05);
   const routine = routineFor(dayPeriod(time));
@@ -147,40 +157,41 @@ export function stepResidents(
     npc.timer -= step;
 
     if (routine === 'home') {
-      const away = Math.hypot(npc.x - npc.homeX, npc.z - npc.homeZ);
-      if (away > 0.45) {
+      if (npc.inside) {
+        stepIndoors(npc, seed, step, rng, def.speed);
+        npc.y = npcGroundHeight(npc.homeX, npc.homeZ, context.noise);
+      } else {
+        const away = Math.hypot(npc.x - npc.homeX, npc.z - npc.homeZ);
+        if (away > 0.55) {
+          npc.targetX = npc.homeX;
+          npc.targetZ = npc.homeZ;
+          moveToward(npc, residents, context, step, def.speed);
+        } else {
+          placeIndoors(npc);
+        }
+      }
+    } else {
+      if (npc.inside) leaveIndoors(npc);
+      if (routine === 'return') {
         npc.targetX = npc.homeX;
         npc.targetZ = npc.homeZ;
         moveToward(npc, residents, context, step, def.speed);
       } else {
-        npc.moving = false;
-        npc.gait += (0 - npc.gait) * Math.min(1, step * 6);
-        if (npc.timer <= 0) {
-          pickWander(npc, context, rng, npc.homeX, npc.homeZ, 0.7);
-          npc.timer = 2.4 + rng();
-        } else if (Math.hypot(npc.targetX - npc.homeX, npc.targetZ - npc.homeZ) <= 0.75) {
-          moveToward(npc, residents, context, step, def.speed * 0.45);
+        const centerX = routine === 'leave' ? (npc.homeX + npc.activityX) * 0.5 : npc.activityX;
+        const centerZ = routine === 'leave' ? (npc.homeZ + npc.activityZ) * 0.5 : npc.activityZ;
+        const radius = routine === 'leave' ? def.wanderRadius * 0.7 : def.wanderRadius;
+        const arrived = Math.hypot(npc.targetX - npc.x, npc.targetZ - npc.z) < 0.1;
+        if (npc.timer <= 0 || arrived) {
+          pickWander(npc, context, rng, centerX, centerZ, radius);
+          npc.timer = 1.6 + rng() * 1.8;
         }
-      }
-    } else if (routine === 'return') {
-      npc.targetX = npc.homeX;
-      npc.targetZ = npc.homeZ;
-      moveToward(npc, residents, context, step, def.speed);
-    } else {
-      const centerX = routine === 'leave' ? (npc.homeX + npc.activityX) * 0.5 : npc.activityX;
-      const centerZ = routine === 'leave' ? (npc.homeZ + npc.activityZ) * 0.5 : npc.activityZ;
-      const radius = routine === 'leave' ? def.wanderRadius * 0.7 : def.wanderRadius;
-      const arrived = Math.hypot(npc.targetX - npc.x, npc.targetZ - npc.z) < 0.1;
-      if (npc.timer <= 0 || arrived) {
-        pickWander(npc, context, rng, centerX, centerZ, radius);
-        npc.timer = 1.6 + rng() * 1.8;
-      }
-      if (Math.hypot(npc.targetX - centerX, npc.targetZ - centerZ) <= radius + 0.2) {
-        moveToward(npc, residents, context, step, def.speed);
+        if (Math.hypot(npc.targetX - centerX, npc.targetZ - centerZ) <= radius + 0.2) {
+          moveToward(npc, residents, context, step, def.speed);
+        }
       }
     }
 
-    if (!canNpcStand(npc.x, npc.z, context)) {
+    if (!npc.inside && !canNpcStand(npc.x, npc.z, context)) {
       npc.x = npc.homeX;
       npc.z = npc.homeZ;
       npc.y = npcGroundHeight(npc.homeX, npc.homeZ, context.noise);

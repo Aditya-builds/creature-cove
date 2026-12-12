@@ -22,7 +22,7 @@ export function Residents() {
   const rng = useMemo(() => createNpcRng(world.seed), [world.seed]);
 
   useFrame((_, dt) => {
-    stepResidents(residents, context, clockRuntime.time, dt, rng);
+    stepResidents(residents, context, clockRuntime.time, dt, rng, world.seed);
   });
 
   return (

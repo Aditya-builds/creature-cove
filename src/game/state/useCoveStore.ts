@@ -5,6 +5,7 @@ import type { InventoryStack, ItemId } from '../inventory/types';
 import type { InteractionFocus } from '../interaction/types';
 import { CLOCK, clockRuntime, dayPeriod, wrapTime, type DayPeriod } from '../simulation/clock';
 import { conversationRuntime } from '../npcs/conversation';
+import { clearInteriorVisit } from '../interiors/visit';
 import {
   advanceConversation,
   closeConversation,
@@ -39,6 +40,8 @@ type CoveState = {
   setDayLength: (seconds: number) => void;
   setTimeOfDay: (time: number) => void;
   setDayPeriod: (period: DayPeriod, paused: boolean) => void;
+  insideCottage: number | null;
+  setInsideCottage: (index: number | null) => void;
   conversation: Conversation | null;
   startConversation: (id: NpcId) => void;
   advanceDialogue: () => void;
@@ -113,6 +116,8 @@ export const useCoveStore = create<CoveState>((set, get) => ({
     set({ dayPeriod: period });
   },
   setDayPeriod: (period, paused) => set({ dayPeriod: period, clockPaused: paused }),
+  insideCottage: null,
+  setInsideCottage: (index) => set({ insideCottage: index }),
   conversation: null,
   startConversation: (id) => {
     conversationRuntime.open = true;
@@ -135,8 +140,10 @@ export const useCoveStore = create<CoveState>((set, get) => ({
     clockRuntime.period = period;
     clockRuntime.pausedShown = saved.paused;
     conversationRuntime.open = false;
+    clearInteriorVisit();
     set({
       conversation: null,
+      insideCottage: null,
       seed: saved.seed,
       inventory: saved.inventory,
       collectedIds: saved.collectedIds,

@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
-    "test": "node --test scripts/clock.test.mjs scripts/save.test.mjs scripts/residents.test.mjs"
+    "test": "node --test scripts/clock.test.mjs scripts/save.test.mjs scripts/residents.test.mjs scripts/interiors.test.mjs"
   },
   "engines": {
     "node": ">=20"

@@ -31,7 +31,7 @@ export function buildInteractables(world: WorldLayout, collectibles: Collectible
       radius: 1.7,
       label: COTTAGE_LABELS[index] ?? `Cottage ${index + 1}`,
       description: COTTAGE_TEXT[index] ?? 'A quiet cottage on the cove.',
-      action: `Look at the ${COTTAGE_LABELS[index] ?? 'cottage'}`,
+      action: `Enter the ${COTTAGE_LABELS[index] ?? 'cottage'}`,
     };
   });
 

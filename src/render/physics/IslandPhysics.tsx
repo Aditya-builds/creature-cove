@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { CoveCamera } from '../camera/CoveCamera';
 import { Player } from '../player/Player';
 import { useWorld } from '../world/useWorld';
+import { InteriorColliders } from './InteriorColliders';
 import { WalkColliders } from './WalkColliders';
 
 /**
@@ -42,6 +43,7 @@ export function IslandPhysics() {
         <TrimeshCollider args={[collider.vertices, collider.indices]} />
       </RigidBody>
       <WalkColliders />
+      <InteriorColliders />
       <Player />
       <CoveCamera />
     </Physics>

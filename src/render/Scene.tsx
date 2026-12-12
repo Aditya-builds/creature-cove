@@ -6,6 +6,7 @@ import { swayTime } from './materials';
 import { Collectibles } from './collectibles/Collectibles';
 import { Creatures } from './creatures/Creatures';
 import { FishSchool } from './fish/FishSchool';
+import { CottageInteriors } from './interiors/CottageInteriors';
 import { Residents } from './npcs/Residents';
 import { InteractionDriver } from './interaction/InteractionDriver';
 import { Landmarks } from './landmarks/Landmarks';
@@ -47,6 +48,7 @@ export function Scene() {
       <Rocks />
       <GroundCover />
       <Cottages />
+      <CottageInteriors />
       <Plaza />
       <Landmarks />
       <Creatures />

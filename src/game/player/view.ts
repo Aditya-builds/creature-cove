@@ -17,6 +17,7 @@ export const playerView = {
   pitch: 0.4,
   distance: 6.6,
   orbitFallback: false,
+  snapCamera: false,
 };
 
 function FOLLOW_START_YAW(): number {

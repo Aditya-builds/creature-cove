@@ -71,6 +71,10 @@ export function FollowCamera() {
 
   useFrame((_, dt) => {
     if (playerView.orbitFallback) return;
+    if (playerView.snapCamera) {
+      snapped.current = false;
+      playerView.snapCamera = false;
+    }
 
     const focusX = playerView.x;
     const focusY = playerView.y + FOLLOW_CAMERA.lookHeight - 0.55;

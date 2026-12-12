@@ -1,6 +1,8 @@
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import type { Group } from 'three';
+import { residentPose } from '../../game/interiors/indoor';
+import { interiorRuntime } from '../../game/interiors/visit';
 import { residentById } from '../../game/npcs/residents';
 import type { NpcState } from '../../game/npcs/types';
 import { lambert } from '../materials';
@@ -19,8 +21,10 @@ export function ResidentActor({ npc }: { npc: NpcState }) {
   useFrame(() => {
     const group = root.current;
     if (!group) return;
-    group.position.set(npc.x, npc.y, npc.z);
-    group.rotation.y = npc.facing;
+    const pose = residentPose(npc, interiorRuntime.cottageIndex);
+    group.visible = pose.visible;
+    group.position.set(pose.x, pose.y, pose.z);
+    group.rotation.y = pose.facing;
     const swing = Math.sin(npc.phase) * npc.gait;
     const idle = Math.sin(npc.phase * 0.45) * (1 - npc.gait) * 0.035;
     if (body.current) body.current.position.y = idle;

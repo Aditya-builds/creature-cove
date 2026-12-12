@@ -1,4 +1,5 @@
 import { playerView } from '../player/view';
+import { clearInteriorVisit, savedPlayerPose } from '../interiors/visit';
 import { requestPlayerRestore } from '../player/restore';
 import { clockRuntime } from '../simulation/clock';
 import { useCoveStore } from '../state/useCoveStore';
@@ -13,12 +14,7 @@ function captureSave(): SaveData | null {
   return validateSave({
     version: SAVE_VERSION,
     seed: state.seed,
-    player: {
-      x: playerView.x,
-      y: playerView.y,
-      z: playerView.z,
-      facing: playerView.facing,
-    },
+    player: savedPlayerPose(),
     inventory: state.inventory.map((stack) => ({ id: stack.id, quantity: stack.quantity })),
     collectedIds: [...state.collectedIds],
     clock: {
@@ -31,6 +27,7 @@ function captureSave(): SaveData | null {
 }
 
 function applySave(data: SaveData): void {
+  clearInteriorVisit();
   useCoveStore.getState().applySavedState({
     seed: data.seed,
     inventory: data.inventory.map((stack) => ({ id: stack.id, quantity: stack.quantity })),

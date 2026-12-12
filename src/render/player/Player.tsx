@@ -5,6 +5,8 @@ import type { KinematicCharacterController } from '@dimforge/rapier3d-compat';
 import { capsuleHalfExtent, PLAYER } from '../../game/player/config';
 import { createMotion, stepMotion } from '../../game/player/movement';
 import { conversationRuntime } from '../../game/npcs/conversation';
+import { containPlayer, interiorRuntime } from '../../game/interiors/visit';
+import { useCoveStore } from '../../game/state/useCoveStore';
 import { playerRestore } from '../../game/player/restore';
 import { playerView, resetPlayerView } from '../../game/player/view';
 import { useWorld } from '../world/useWorld';
@@ -79,8 +81,10 @@ export function Player() {
     if (!rigid || !controller || rigid.numColliders() < 1) return;
     if (playerRestore.pose && playerRestore.serial !== appliedRestore.current) {
       applySavedPose.current();
+      interiorRuntime.hold = false;
       return;
     }
+    if (interiorRuntime.hold) return;
 
     const dt = world.timestep;
     const talking = conversationRuntime.open;
@@ -119,6 +123,19 @@ export function Player() {
       motion.vy = 0;
       motion.vz = 0;
       motion.grounded = false;
+    }
+
+    if (interiorRuntime.cottageIndex !== null) {
+      const kept = containPlayer(useCoveStore.getState().seed, nextX, nextY, nextZ);
+      nextX = kept.x;
+      nextY = kept.y;
+      nextZ = kept.z;
+      if (kept.reset) {
+        motion.vx = 0;
+        motion.vy = 0;
+        motion.vz = 0;
+        rigid.setTranslation({ x: nextX, y: nextY, z: nextZ }, true);
+      }
     }
 
     rigid.setNextKinematicTranslation({ x: nextX, y: nextY, z: nextZ });

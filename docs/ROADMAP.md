@@ -125,14 +125,14 @@ Limitations:
 
 Explicitly not in this milestone: audio, weather, seasons, crafting, human NPCs.
 
-## Milestone 6 — Island Residents, Conversations & Fish
+## Milestone 7 — Island Residents, Conversations & Fish
 
 Implemented:
 
 - Three residents live at the existing cottages: Rowan Hale at the coral cottage, Mira Bell at the butter cottage, and Theo Wren at the lilac cottage
 - Each resident has a name, personality, home, walking speed, and wander radius
 - Mira uses a dress, bun, and narrower silhouette. Rowan wears a coral shirt and trousers with short dark hair. Theo wears a lilac coat and swept sandy hair
-- Morning leaves home, daytime wanders the village, sunset returns toward the cottage, and night stays near the door
+- Morning leaves home, daytime wanders the village, sunset returns toward the cottage, and night moves inside the cottage
 - Walking stays on island ground and avoids cottages, the fountain, the picnic spot, trees, rocks, and other residents
 - Approaching a resident shows a talk prompt. `E` opens a dialogue panel with the resident's name, a greeting, and lines for the time of day
 - Continue advances the conversation, Finish closes it after the last line, Close and Escape dismiss it, and walking pauses while it is open
@@ -150,12 +150,39 @@ Verified:
 
 Limitations:
 
-- Night residents stay near the cottage entrance. There are no interiors
 - Resident positions, open conversations, and fish are not part of the local save
 - Fish follow fixed schools outside the coast. Fishing is not included
 - Dialogue is a short local script for each resident. There is no quest or friendship system
 
-## Milestone 7 — Feel
+## Milestone 8 — Cottage interiors
+
+Implemented:
+
+- The coral, butter, and lilac cottages can be entered from their existing interaction prompts
+- Each cottage has a separate low-poly interior with its own palette and furniture
+- Rowan has a workbench and wooden furniture, Mira has plants, flowers, and warm decor, and Theo has bookshelves, a reading chair, and a desk
+- Entering stores the outdoor position and facing, and leaving restores them
+- Interior walls, furniture colliders, and a containment check keep the player inside the room
+- At night, residents move inside their own cottages. Morning, day, and sunset keep the existing outdoor routines
+- Interior layouts use the world seed, so the same seed rebuilds the same rooms
+- Saving while inside stores the outdoor position, so a later load returns the player outside
+
+Verified:
+
+- `npm run typecheck`, `npm run lint`, and `npm test` passed
+- `npm test` passed 25 tests, including enter and exit, position restoration, deterministic interiors, indoor containment, and indoor night behaviour across morning, day, sunset, and night
+- In the browser, each cottage showed an enter prompt, opened its own room, and showed a leave prompt
+- Leaving restored the outdoor position, and saving while inside recorded that outdoor position
+- Walking inside stayed within the room
+- At night, Rowan was visible inside the coral cottage, and Theo was visible inside the lilac cottage
+
+Limitations:
+
+- Interiors are separate rooms, reached through the door prompt, rather than spaces inside the outdoor cottage mesh
+- Resident positions and the current interior visit are not saved
+- The follow camera can sit close to nearby geometry for a moment after leaving a cottage
+
+## Milestone 9 — Feel
 
 - A small set of generated or tiny local audio clips (wind, water, footsteps). No streaming service
 - Quality preset that drops the shadow map and DPR further for weaker GPUs

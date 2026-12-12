@@ -22,6 +22,7 @@ src/
     save/                  versioned localStorage save, validation, and migration
     npcs/                  residents, daily routines, walking, and dialogue
     fish/                  fish species, seeded schools, and swimming
+    interiors/             cottage rooms, enter and exit, and indoor resident movement
   render/
     Scene.tsx              wires the view together
     world/                 React context that holds one generated WorldLayout
@@ -41,13 +42,14 @@ src/
     creatures/             shared low-poly creature models
     npcs/                  shared resident models and idle or walk poses
     fish/                  shared fish models and tail motion
+    interiors/             shared low-poly furniture and cottage rooms
   ui/                      HUD, prompts, pockets, and conversation panel
 docs/
   ARCHITECTURE.md
   ROADMAP.md
 ```
 
-`src/game/simulation` holds the day clock. Live time stays outside Zustand and advances from the full frame delta. `npm test` loads clock, save, resident, dialogue, and fish functions through Vite and checks the pure calculations. Player motion lives in `src/game/player` and does not import Three.js. The matching mesh and Rapier body live in `src/render/player`. Creature homes and wandering live in `src/game/creatures`. Their meshes live in `src/render/creatures`. Per-frame creature motion stays outside Zustand. Interaction range checks also stay outside the store, which only records the current prompt, inventory, collected ids, and the open conversation.
+`src/game/simulation` holds the day clock. Live time stays outside Zustand and advances from the full frame delta. `npm test` loads clock, save, resident, dialogue, fish, and interior functions through Vite and checks the pure calculations. Player motion lives in `src/game/player` and does not import Three.js. The matching mesh and Rapier body live in `src/render/player`. Creature homes and wandering live in `src/game/creatures`. Their meshes live in `src/render/creatures`. Per-frame creature motion stays outside Zustand. Interaction range checks also stay outside the store, which only records the current prompt, inventory, collected ids, and the open conversation.
 
 ## Data flow
 
@@ -74,6 +76,7 @@ Gameplay code that needs the ground later should raycast the Rapier trimesh. `sa
 | Seed, inventory, collected ids, clock settings, and the open conversation | `game/state/useCoveStore.ts` |
 | Resident homes, routines, walking, and dialogue | `game/npcs` |
 | Fish schools and swimming | `game/fish` |
+| Cottage interiors, enter and exit, and indoor routines | `game/interiors` |
 | Versioned save, validation, and migration | `game/save` |
 | Meshes, materials, shaders, shadows | `src/render` |
 | Labels and prompts | `src/ui` |
@@ -93,7 +96,8 @@ Target: a comfortable frame on a 4 GB laptop GPU, and something that still runs 
 - Grass, flowers, and reeds sway in a tiny vertex shader. They do not cast shadows
 - Water is one coarse plane with a custom shader (displacement, faceted lighting, shore foam). It is drawn transparent, without writing depth, so fish below the surface remain visible
 - Residents and fish reuse shared geometries and cached materials. They move without physics bodies
-- Physics is a fixed terrain trimesh, a few static prop colliders, and one kinematic capsule
+- Physics is a fixed terrain trimesh, a few static prop colliders, interior floors and walls, and one kinematic capsule
+- Cottage interiors reuse shared box, cylinder, cone, and sphere geometries, and they draw only while the player is inside
 - The player uses Rapier's character controller for slopes, steps, and ground snap
 - Creatures reuse shared geometries and cached materials. A small population wanders without physics bodies
 
@@ -112,8 +116,17 @@ Target: a comfortable frame on a 4 GB laptop GPU, and something that still runs 
 ## Residents and fish
 
 1. Three residents are defined in `src/game/npcs`: Rowan Hale at the coral cottage, Mira Bell at the butter cottage, and Theo Wren at the lilac cottage.
-2. Homes sit in front of the existing cottage doors. Morning leaves home, day wanders near the village, sunset returns, and night stays close to the door.
+2. Homes sit in front of the existing cottage doors. Morning leaves home, day wanders near the village, sunset returns, and night moves each resident inside their own cottage.
 3. Walking rejects the ocean, cottage walls, the fountain, the picnic spot, trees, rocks, and a close approach to another resident. Per-frame motion stays outside Zustand.
 4. Approaching a resident shows a talk prompt. `E` opens a local conversation. Continue advances a line, Finish or Escape closes it, and walking pauses while the panel is open.
 5. `spawnFish` places 13 fish from the world seed: dart fish and ribbon fish in three schools. They orbit outside the coast and stay inside the surrounding ocean.
 6. `src/render/npcs` and `src/render/fish` draw those states from shared low-poly parts. Fish tails sway from the swimming phase.
+
+## Cottage interiors
+
+1. The coral, butter, and lilac doors use the existing interaction prompt. `E` enters the cottage and stores the outdoor pose.
+2. Each cottage has a separate room away from the island. Rowan has a workbench and wooden furniture, Mira has plants and warm decor, and Theo has bookshelves, a reading chair, and a desk.
+3. Furniture placement uses the world seed, so the same seed rebuilds the same rooms.
+4. Leaving restores the saved outdoor position and facing. Saving while inside records that outdoor pose.
+5. Walls, furniture, and a containment check keep the player inside the room during the visit.
+6. At night, a resident who has reached home moves inside that cottage. Morning, day, and sunset keep them outdoors on the existing routines.
