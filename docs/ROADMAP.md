@@ -40,6 +40,7 @@ Implemented:
 - Low-poly models with idle motion and wandering inside a species radius
 - Habitat checks that keep creatures on the island and out of the ocean
 - Shared geometries and materials in `src/render/creatures`
+- Verified: the island seed spawns 5 rabbits, 3 foxes, 3 deer, and 4 turtles; the same seed repeats those homes; creatures stay inside their wander radius and habitat; rabbits, foxes, deer, and turtles move between idle and wander
 
 Explicitly not in this milestone: interactions, inventory, conversations, crafting, day/night, audio, save games.
 

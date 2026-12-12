@@ -25,7 +25,7 @@ function placeSpecies(
   const def = SPECIES[species];
   let made = 0;
   let attempts = 0;
-  while (made < def.count && attempts < def.count * 80) {
+  while (made < def.count && attempts < def.count * 400) {
     attempts += 1;
     const angle = rng() * Math.PI * 2;
     const radius = Math.sqrt(rng()) * (LAYOUT.radius - 1.4);
