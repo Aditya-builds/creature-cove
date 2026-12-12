@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import type { KinematicCharacterController } from '@dimforge/rapier3d-compat';
 import { capsuleHalfExtent, PLAYER } from '../../game/player/config';
 import { createMotion, stepMotion } from '../../game/player/movement';
+import { conversationRuntime } from '../../game/npcs/conversation';
 import { playerRestore } from '../../game/player/restore';
 import { playerView, resetPlayerView } from '../../game/player/view';
 import { useWorld } from '../world/useWorld';
@@ -82,12 +83,13 @@ export function Player() {
     }
 
     const dt = world.timestep;
+    const talking = conversationRuntime.open;
     const step = stepMotion(
       motion,
       {
-        forward: playerInput.forward,
-        strafe: playerInput.strafe,
-        jump: consumeJump(),
+        forward: talking ? 0 : playerInput.forward,
+        strafe: talking ? 0 : playerInput.strafe,
+        jump: talking ? false : consumeJump(),
         yaw: playerView.lookYaw,
       },
       dt,

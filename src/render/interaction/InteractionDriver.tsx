@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
 import { spawnCollectibles } from '../../game/collectibles/spawn';
 import { buildInteractables } from '../../game/interaction/interactables';
+import { conversationRuntime } from '../../game/npcs/conversation';
 import { interactionRuntime, interactNearest, refreshInteractionFocus } from '../../game/interaction/runtime';
 import { useCoveStore } from '../../game/state/useCoveStore';
 import { useWorld } from '../world/useWorld';
@@ -25,6 +26,11 @@ export function InteractionDriver() {
   useEffect(() => bindInteractionInput(), []);
 
   useFrame(() => {
+    if (conversationRuntime.open) {
+      consumeInventoryToggle();
+      if (consumeInteract()) interactNearest();
+      return;
+    }
     if (consumeInventoryToggle()) useCoveStore.getState().toggleInventory();
     refreshInteractionFocus();
     if (consumeInteract()) interactNearest();

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ITEMS } from '../game/inventory/items';
 import { loadGame, saveGame } from '../game/save/session';
+import { currentLine } from '../game/npcs/dialogue';
 import { periodLabel } from '../game/simulation/clock';
 import { useCoveStore } from '../game/state/useCoveStore';
 
@@ -12,6 +13,9 @@ export function Hud({ startupMessage = '' }: { startupMessage?: string }) {
   const clearNotice = useCoveStore((state) => state.clearNotice);
   const dayPeriod = useCoveStore((state) => state.dayPeriod);
   const clockPaused = useCoveStore((state) => state.clockPaused);
+  const conversation = useCoveStore((state) => state.conversation);
+  const advanceDialogue = useCoveStore((state) => state.advanceDialogue);
+  const closeDialogue = useCoveStore((state) => state.closeDialogue);
   const [saveStatus, setSaveStatus] = useState(startupMessage);
   const [confirmLoad, setConfirmLoad] = useState(false);
 
@@ -41,6 +45,15 @@ export function Hud({ startupMessage = '' }: { startupMessage?: string }) {
     setConfirmLoad(false);
     setSaveStatus(loadGame().message);
   };
+
+  useEffect(() => {
+    if (!conversation) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.code === 'Escape') closeDialogue();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [conversation, closeDialogue]);
 
   return (
     <div className="hud">
@@ -109,6 +122,21 @@ export function Hud({ startupMessage = '' }: { startupMessage?: string }) {
       ) : null}
 
       {notice ? <p className="notice">{notice.text}</p> : null}
+
+      {conversation ? (
+        <section className="dialogue" aria-label="Conversation">
+          <p className="eyebrow">{conversation.name}</p>
+          <p className="dialogue-line">{currentLine(conversation)}</p>
+          <div className="dialogue-actions">
+            <button type="button" onClick={advanceDialogue}>
+              {conversation.index + 1 >= conversation.lines.length ? 'Finish' : 'Continue'}
+            </button>
+            <button type="button" onClick={closeDialogue}>
+              Close
+            </button>
+          </div>
+        </section>
+      ) : null}
 
       <p className="hint">
         WASD to walk · Space to jump · E to use · I for pockets · P to pause time · Save keeps this island · Drag to look · Scroll to zoom · O for orbit view

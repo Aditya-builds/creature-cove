@@ -1,6 +1,6 @@
 import type { ItemId } from '../inventory/types';
 
-export type InteractableKind = 'cottage' | 'sign' | 'boat' | 'collectible';
+export type InteractableKind = 'cottage' | 'sign' | 'boat' | 'collectible' | 'npc';
 
 export type Interactable = {
   id: string;

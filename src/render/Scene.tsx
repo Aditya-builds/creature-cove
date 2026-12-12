@@ -5,6 +5,8 @@ import { PERFORMANCE } from '../game/config/performance';
 import { swayTime } from './materials';
 import { Collectibles } from './collectibles/Collectibles';
 import { Creatures } from './creatures/Creatures';
+import { FishSchool } from './fish/FishSchool';
+import { Residents } from './npcs/Residents';
 import { InteractionDriver } from './interaction/InteractionDriver';
 import { Landmarks } from './landmarks/Landmarks';
 import { Atmosphere } from './lighting/Atmosphere';
@@ -48,6 +50,8 @@ export function Scene() {
       <Plaza />
       <Landmarks />
       <Creatures />
+      <Residents />
+      <FishSchool />
       <Collectibles />
       <InteractionDriver />
       <Suspense fallback={null}>

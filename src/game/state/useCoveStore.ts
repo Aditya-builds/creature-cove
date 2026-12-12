@@ -4,6 +4,14 @@ import { addItem, removeItem } from '../inventory/inventory';
 import type { InventoryStack, ItemId } from '../inventory/types';
 import type { InteractionFocus } from '../interaction/types';
 import { CLOCK, clockRuntime, dayPeriod, wrapTime, type DayPeriod } from '../simulation/clock';
+import { conversationRuntime } from '../npcs/conversation';
+import {
+  advanceConversation,
+  closeConversation,
+  openConversation,
+  type Conversation,
+} from '../npcs/dialogue';
+import type { NpcId } from '../npcs/types';
 
 type CoveState = {
   seed: number;
@@ -31,6 +39,10 @@ type CoveState = {
   setDayLength: (seconds: number) => void;
   setTimeOfDay: (time: number) => void;
   setDayPeriod: (period: DayPeriod, paused: boolean) => void;
+  conversation: Conversation | null;
+  startConversation: (id: NpcId) => void;
+  advanceDialogue: () => void;
+  closeDialogue: () => void;
   applySavedState: (saved: {
     seed: number;
     inventory: InventoryStack[];
@@ -101,12 +113,30 @@ export const useCoveStore = create<CoveState>((set, get) => ({
     set({ dayPeriod: period });
   },
   setDayPeriod: (period, paused) => set({ dayPeriod: period, clockPaused: paused }),
+  conversation: null,
+  startConversation: (id) => {
+    conversationRuntime.open = true;
+    set({ conversation: openConversation(id, dayPeriod(clockRuntime.time)), focus: null });
+  },
+  advanceDialogue: () => {
+    const current = get().conversation;
+    if (!current) return;
+    const next = advanceConversation(current);
+    conversationRuntime.open = next !== null;
+    set({ conversation: next });
+  },
+  closeDialogue: () => {
+    conversationRuntime.open = false;
+    set({ conversation: closeConversation() });
+  },
   applySavedState: (saved) => {
     clockRuntime.time = wrapTime(saved.time);
     const period = dayPeriod(clockRuntime.time);
     clockRuntime.period = period;
     clockRuntime.pausedShown = saved.paused;
+    conversationRuntime.open = false;
     set({
+      conversation: null,
       seed: saved.seed,
       inventory: saved.inventory,
       collectedIds: saved.collectedIds,

@@ -125,6 +125,36 @@ Limitations:
 
 Explicitly not in this milestone: audio, weather, seasons, crafting, human NPCs.
 
+## Milestone 6 — Island Residents, Conversations & Fish
+
+Implemented:
+
+- Three residents live at the existing cottages: Rowan Hale at the coral cottage, Mira Bell at the butter cottage, and Theo Wren at the lilac cottage
+- Each resident has a name, personality, home, walking speed, and wander radius
+- Mira uses a dress, bun, and narrower silhouette. Rowan wears a coral shirt and trousers with short dark hair. Theo wears a lilac coat and swept sandy hair
+- Morning leaves home, daytime wanders the village, sunset returns toward the cottage, and night stays near the door
+- Walking stays on island ground and avoids cottages, the fountain, the picnic spot, trees, rocks, and other residents
+- Approaching a resident shows a talk prompt. `E` opens a dialogue panel with the resident's name, a greeting, and lines for the time of day
+- Continue advances the conversation, Finish closes it after the last line, Close and Escape dismiss it, and walking pauses while it is open
+- Thirteen low-poly fish swim in three schools around the island: nine dart fish and four ribbon fish, with different speeds, directions, and tail motion
+- The ocean shader is transparent so the fish remain visible under the water
+
+Verified:
+
+- `npm run typecheck`, `npm run lint`, and `npm run build` passed
+- `npm test` passed 19 tests, including resident count and cottage assignment, Mira's identity and appearance, routine changes, walkable movement, deterministic fish spawning, ocean bounds, and dialogue advance and close
+- In the browser, the three residents appeared at their cottages, changed routine with morning, day, sunset, and night, and wandered during the day
+- Approaching a resident showed the talk prompt. `E` opened the panel, Continue advanced the line, Finish closed it, and Escape closed an open conversation
+- Walking stayed paused while a conversation was open and resumed after it closed
+- Fish moved in the live scene, stayed in ocean water, and were visible as small shapes in the surrounding water
+
+Limitations:
+
+- Night residents stay near the cottage entrance. There are no interiors
+- Resident positions, open conversations, and fish are not part of the local save
+- Fish follow fixed schools outside the coast. Fishing is not included
+- Dialogue is a short local script for each resident. There is no quest or friendship system
+
 ## Milestone 7 — Feel
 
 - A small set of generated or tiny local audio clips (wind, water, footsteps). No streaming service

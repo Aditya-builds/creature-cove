@@ -55,7 +55,7 @@ const fragmentShader = /* glsl */ `
     col += spec * 0.18;
     float fog = smoothstep(70.0, 165.0, length(cameraPosition - vWorld));
     col = mix(col, uFog, fog);
-    gl_FragColor = vec4(col, 1.0);
+    gl_FragColor = vec4(col, 0.58);
   }
 `;
 
@@ -98,12 +98,15 @@ export function Ocean() {
   useEffect(() => () => geometry.dispose(), [geometry]);
 
   return (
-    <mesh geometry={geometry} frustumCulled={false} position={[0, 0.02, 0]}>
+    <mesh geometry={geometry} frustumCulled={false} position={[0, 0.02, 0]} renderOrder={2}>
       <shaderMaterial
         ref={material}
         uniforms={uniforms}
         vertexShader={vertexShader}
         fragmentShader={fragmentShader}
+        transparent
+        opacity={0.58}
+        depthWrite={false}
       />
     </mesh>
   );
