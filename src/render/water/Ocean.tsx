@@ -4,6 +4,7 @@ import { Color, PlaneGeometry, ShaderMaterial, Vector3 } from 'three';
 import { LIGHTING } from '../../game/config/lighting';
 import { PALETTE } from '../../game/config/palette';
 import { PERFORMANCE } from '../../game/config/performance';
+import { clockRuntime, sampleAtmosphere } from '../../game/simulation/clock';
 
 const vertexShader = /* glsl */ `
   uniform float uTime;
@@ -86,7 +87,12 @@ export function Ocean() {
   );
 
   useFrame(({ clock }) => {
-    if (material.current) material.current.uniforms.uTime!.value = clock.elapsedTime;
+    const shader = material.current;
+    if (!shader) return;
+    shader.uniforms.uTime!.value = clock.elapsedTime;
+    const look = sampleAtmosphere(clockRuntime.time);
+    shader.uniforms.uFog!.value.setRGB(look.fog[0], look.fog[1], look.fog[2]);
+    shader.uniforms.uLight!.value.set(look.sunX, look.sunY, look.sunZ).normalize();
   });
 
   useEffect(() => () => geometry.dispose(), [geometry]);

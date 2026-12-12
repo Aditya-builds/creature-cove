@@ -6,6 +6,8 @@ import {
   Group,
   IcosahedronGeometry,
   InstancedMesh,
+  Mesh,
+  MeshBasicMaterial,
   MeshLambertMaterial,
   Object3D,
   ShaderMaterial,
@@ -13,6 +15,7 @@ import {
 } from 'three';
 import { LIGHTING } from '../../game/config/lighting';
 import { PALETTE } from '../../game/config/palette';
+import { clockRuntime, sampleAtmosphere } from '../../game/simulation/clock';
 
 const skyVertex = /* glsl */ `
   varying vec3 vWorld;
@@ -90,6 +93,7 @@ function cloudPuffs(): Puff[] {
 }
 
 const dummy = new Object3D();
+const sunScratch = new Vector3();
 
 function Clouds() {
   const puffs = useMemo(cloudPuffs, []);
@@ -98,6 +102,7 @@ function Clouds() {
     () => new MeshLambertMaterial({ color: PALETTE.cloud, flatShading: true }),
     [],
   );
+  const cloudMaterial = material;
   const ref = useRef<InstancedMesh>(null);
 
   useLayoutEffect(() => {
@@ -127,6 +132,8 @@ function Clouds() {
       mesh.setMatrixAt(index, dummy.matrix);
     });
     mesh.instanceMatrix.needsUpdate = true;
+    const night = sampleAtmosphere(clockRuntime.time).nightAmount;
+    cloudMaterial.color.setRGB(0.97 - night * 0.42, 0.98 - night * 0.4, 1 - night * 0.28);
   });
 
   return (
@@ -206,7 +213,33 @@ export function Sky() {
     [sunDirection],
   );
 
+  const sun = useRef<Mesh>(null);
+  const glow = useRef<Mesh>(null);
   const sunDistance = 168;
+
+  useFrame(() => {
+    const look = sampleAtmosphere(clockRuntime.time);
+    material.uniforms.uTop!.value.setRGB(look.skyTop[0], look.skyTop[1], look.skyTop[2]);
+    material.uniforms.uMid!.value.setRGB(look.skyMid[0], look.skyMid[1], look.skyMid[2]);
+    material.uniforms.uHorizon!.value.setRGB(look.skyHorizon[0], look.skyHorizon[1], look.skyHorizon[2]);
+    material.uniforms.uWarm!.value.setRGB(look.skyWarm[0], look.skyWarm[1], look.skyWarm[2]);
+    const direction = sunScratch.set(look.sunX, look.sunY, look.sunZ).normalize();
+    sunDirection.copy(direction);
+    const x = direction.x * sunDistance;
+    const y = direction.y * sunDistance;
+    const z = direction.z * sunDistance;
+    if (sun.current) {
+      sun.current.position.set(x, y, z);
+      const mat = sun.current.material as MeshBasicMaterial;
+      mat.color.setRGB(look.sunColor[0], look.sunColor[1], look.sunColor[2]);
+    }
+    if (glow.current) {
+      glow.current.position.set(x, y, z);
+      const mat = glow.current.material as MeshBasicMaterial;
+      mat.opacity = 0.12 + (1 - look.nightAmount) * 0.2;
+    }
+  });
+
   const sunPosition: [number, number, number] = [
     sunDirection.x * sunDistance,
     sunDirection.y * sunDistance,
@@ -219,11 +252,11 @@ export function Sky() {
         <sphereGeometry args={[220, 28, 18]} />
         <primitive object={material} attach="material" />
       </mesh>
-      <mesh position={sunPosition} renderOrder={-10}>
+      <mesh ref={sun} position={sunPosition} renderOrder={-10}>
         <sphereGeometry args={[8, 16, 12]} />
         <meshBasicMaterial color={PALETTE.sun} toneMapped={false} />
       </mesh>
-      <mesh position={sunPosition} renderOrder={-10}>
+      <mesh ref={glow} position={sunPosition} renderOrder={-10}>
         <sphereGeometry args={[14, 16, 12]} />
         <meshBasicMaterial color={PALETTE.sunGlow} transparent opacity={0.28} depthWrite={false} toneMapped={false} />
       </mesh>

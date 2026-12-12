@@ -58,10 +58,21 @@ Explicitly not in this milestone: crafting, day/night, audio, save games.
 
 ## Milestone 5 — Time of day
 
-- A clock in `useCoveStore`, advanced by the frame delta and not by the network
-- The lighting rig in `render/lighting` reads that clock
-- Window emissives and lanterns matter after dusk
-- Fog and sky colors come from the same palette, shifted by time
+Implemented:
+
+- A local day clock with a normalized 0–1 time, configurable start time, day length, and speed
+- Clock advance uses frame delta, pauses and resumes with `P`, and wraps at the end of the day
+- Pause state, speed, and day length live in `useCoveStore`; the live time stays outside the store
+- Morning, day, sunset, and night change sun direction, light color, intensity, sky, and fog
+- Cottage windows and lanterns brighten after dusk
+- The HUD shows the current period and whether the clock is paused
+
+Limitations:
+
+- The clock is not saved and starts again at the configured morning-day time
+- The HUD shows the period, not an hour
+- Night stays readable so the island, creatures, and paths remain visible
+- There is no weather, season, or calendar beyond the repeating day cycle
 
 ## Milestone 6 — Remember the island
 

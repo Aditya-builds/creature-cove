@@ -31,6 +31,7 @@ No accounts, no network APIs, no paid assets. `npm install` and `npm run dev` ar
 - Space to jump
 - E uses the nearest cottage, sign, boat, or collectible
 - I opens and closes the pocket
+- P pauses and resumes the day clock
 - Drag to rotate the follow camera
 - Scroll to zoom
 - O toggles the island orbit camera

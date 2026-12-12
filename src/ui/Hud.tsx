@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { ITEMS } from '../game/inventory/items';
+import { periodLabel } from '../game/simulation/clock';
 import { useCoveStore } from '../game/state/useCoveStore';
 
 export function Hud() {
@@ -8,6 +9,8 @@ export function Hud() {
   const inventoryOpen = useCoveStore((state) => state.inventoryOpen);
   const notice = useCoveStore((state) => state.notice);
   const clearNotice = useCoveStore((state) => state.clearNotice);
+  const dayPeriod = useCoveStore((state) => state.dayPeriod);
+  const clockPaused = useCoveStore((state) => state.clockPaused);
 
   useEffect(() => {
     if (!notice) return;
@@ -21,6 +24,11 @@ export function Hud() {
         <p className="eyebrow">a quiet island</p>
         <h1>Creature Cove</h1>
       </header>
+
+      <p className="clock">
+        {periodLabel(dayPeriod)}
+        {clockPaused ? ' · paused' : ''}
+      </p>
 
       {inventoryOpen ? (
         <section className="pocket" aria-label="Inventory">
@@ -53,7 +61,7 @@ export function Hud() {
       {notice ? <p className="notice">{notice.text}</p> : null}
 
       <p className="hint">
-        WASD to walk · Space to jump · E to use · I for pockets · Drag to look · Scroll to zoom · O for orbit view
+        WASD to walk · Space to jump · E to use · I for pockets · P to pause time · Drag to look · Scroll to zoom · O for orbit view
       </p>
     </div>
   );

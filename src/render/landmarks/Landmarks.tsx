@@ -12,6 +12,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PALETTE } from '../../game/config/palette';
 import { createStoneGeometry } from '../geometry/prototypes';
 import { InstancedCopies } from '../instancing/InstancedCopies';
+import { lanternGlowMaterial } from '../lighting/nightMaterials';
 import { lambert } from '../materials';
 import { useWorld } from '../world/useWorld';
 
@@ -175,13 +176,7 @@ function Lanterns() {
           </mesh>
           <mesh position={[0, 1.5, 0]}>
             <boxGeometry args={[0.1, 0.12, 0.1]} />
-            <primitive
-              object={lambert(PALETTE.lanternGlow, {
-                emissive: PALETTE.lanternGlow,
-                emissiveIntensity: 0.85,
-              })}
-              attach="material"
-            />
+            <primitive object={lanternGlowMaterial} attach="material" />
           </mesh>
           <mesh position={[0, 1.7, 0]} castShadow>
             <coneGeometry args={[0.16, 0.16, 4]} />

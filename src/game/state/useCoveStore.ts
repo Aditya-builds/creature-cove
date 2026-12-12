@@ -3,6 +3,7 @@ import { WORLD_SEED } from '../config/layout';
 import { addItem, removeItem } from '../inventory/inventory';
 import type { InventoryStack, ItemId } from '../inventory/types';
 import type { InteractionFocus } from '../interaction/types';
+import { CLOCK, clockRuntime, dayPeriod, wrapTime, type DayPeriod } from '../simulation/clock';
 
 type CoveState = {
   seed: number;
@@ -19,6 +20,17 @@ type CoveState = {
   collect: (id: string, itemId: ItemId, label: string) => void;
   showNotice: (text: string) => void;
   clearNotice: (id: number) => void;
+  clockPaused: boolean;
+  clockSpeed: number;
+  dayLength: number;
+  dayPeriod: DayPeriod;
+  pauseClock: () => void;
+  resumeClock: () => void;
+  toggleClock: () => void;
+  setClockSpeed: (speed: number) => void;
+  setDayLength: (seconds: number) => void;
+  setTimeOfDay: (time: number) => void;
+  setDayPeriod: (period: DayPeriod, paused: boolean) => void;
 };
 
 let noticeSerial = 0;
@@ -64,4 +76,20 @@ export const useCoveStore = create<CoveState>((set, get) => ({
   clearNotice: (id) => {
     if (get().notice?.id === id) set({ notice: null });
   },
+  clockPaused: false,
+  clockSpeed: CLOCK.speed,
+  dayLength: CLOCK.dayLength,
+  dayPeriod: dayPeriod(CLOCK.startTime),
+  pauseClock: () => set({ clockPaused: true }),
+  resumeClock: () => set({ clockPaused: false }),
+  toggleClock: () => set({ clockPaused: !get().clockPaused }),
+  setClockSpeed: (speed) => set({ clockSpeed: Number.isFinite(speed) ? Math.max(0, speed) : CLOCK.speed }),
+  setDayLength: (seconds) => set({ dayLength: seconds > 0 ? seconds : CLOCK.dayLength }),
+  setTimeOfDay: (time) => {
+    clockRuntime.time = wrapTime(time);
+    const period = dayPeriod(clockRuntime.time);
+    clockRuntime.period = period;
+    set({ dayPeriod: period });
+  },
+  setDayPeriod: (period, paused) => set({ dayPeriod: period, clockPaused: paused }),
 }));

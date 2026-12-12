@@ -89,6 +89,19 @@ body {
   box-shadow: 0 8px 24px rgba(92, 70, 54, 0.12);
 }
 
+.clock {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--cream);
+  font-size: 13px;
+  box-shadow: 0 8px 24px rgba(92, 70, 54, 0.12);
+}
+
 .pocket {
   position: absolute;
   top: 22px;
@@ -201,6 +214,10 @@ body {
     bottom: 12px;
     width: calc(100% - 24px);
     text-align: center;
+  }
+
+  .clock {
+    top: 12px;
   }
 
   .pocket {

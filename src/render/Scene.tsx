@@ -7,6 +7,7 @@ import { Collectibles } from './collectibles/Collectibles';
 import { Creatures } from './creatures/Creatures';
 import { InteractionDriver } from './interaction/InteractionDriver';
 import { Landmarks } from './landmarks/Landmarks';
+import { Atmosphere } from './lighting/Atmosphere';
 import { Lights } from './lighting/Lights';
 import { Rocks } from './props/Rocks';
 import { Sky } from './sky/Sky';
@@ -35,6 +36,7 @@ export function Scene() {
       <color attach="background" args={[PALETTE.fog]} />
       <fog attach="fog" args={[PALETTE.fog, PERFORMANCE.fogNear, PERFORMANCE.fogFar]} />
       <Wind />
+      <Atmosphere />
       <Sky />
       <Lights />
       <Ocean />

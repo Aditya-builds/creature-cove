@@ -3,6 +3,7 @@ import { useMemo, useRef } from 'react';
 import { BufferAttribute, BufferGeometry, DoubleSide, Group } from 'three';
 import { PALETTE } from '../../game/config/palette';
 import type { CottagePlacement } from '../../game/world/types';
+import { cottageLanternParts, cottageWindowMaterial, lanternGlowMaterial } from '../lighting/nightMaterials';
 import { lambert } from '../materials';
 import { useWorld } from '../world/useWorld';
 
@@ -168,13 +169,7 @@ function Cottage({ cottage }: { cottage: CottagePlacement }) {
         <group key={x}>
           <mesh position={[x, 1.12, DEPTH / 2 + 0.04]} castShadow>
             <boxGeometry args={[0.46, 0.46, 0.06]} />
-            <primitive
-              object={lambert(PALETTE.window, {
-                emissive: PALETTE.windowGlow,
-                emissiveIntensity: 0.45,
-              })}
-              attach="material"
-            />
+            <primitive object={cottageWindowMaterial} attach="material" />
           </mesh>
           {[-0.28, 0.28].map((side) => (
             <mesh key={side} position={[x + side, 1.12, DEPTH / 2 + 0.05]} castShadow>
@@ -206,10 +201,7 @@ function Cottage({ cottage }: { cottage: CottagePlacement }) {
           </mesh>
           <mesh position={[0, 0.18, 0.32]}>
             <boxGeometry args={[0.22, 0.22, 0.04]} />
-            <primitive
-              object={lambert(PALETTE.window, { emissive: PALETTE.windowGlow, emissiveIntensity: 0.4 })}
-              attach="material"
-            />
+            <primitive object={cottageWindowMaterial} attach="material" />
           </mesh>
           <mesh position={[0, 0.46, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
             <coneGeometry args={[0.52, 0.42, 4]} />
@@ -217,6 +209,18 @@ function Cottage({ cottage }: { cottage: CottagePlacement }) {
           </mesh>
         </group>
       )}
+
+      <group position={[0.62, 0.18, DEPTH / 2 + 0.28]}>
+        <mesh geometry={cottageLanternParts.post} castShadow>
+          <primitive object={lambert(PALETTE.lanternPost)} attach="material" />
+        </mesh>
+        <mesh geometry={cottageLanternParts.head} position={[0, 0.82, 0]} castShadow>
+          <primitive object={lambert(PALETTE.lanternHead)} attach="material" />
+        </mesh>
+        <mesh geometry={cottageLanternParts.glow} position={[0, 0.82, 0]}>
+          <primitive object={lanternGlowMaterial} attach="material" />
+        </mesh>
+      </group>
 
       {cottage.garden ? <Garden /> : null}
       {cottage.barrels ? <Barrels /> : null}
