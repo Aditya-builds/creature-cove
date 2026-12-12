@@ -46,9 +46,15 @@ Explicitly not in this milestone: interactions, inventory, conversations, crafti
 
 ## Milestone 4 — Hands and pockets
 
-- `src/game/interaction`: ray or proximity use of cottages, the sign, the boat
-- `src/game/inventory`: a small carried list in the Zustand store
-- UI in `src/ui` for the pocket, still local, still no account
+Implemented:
+
+- Proximity interaction in `src/game/interaction` for the three cottages, the island sign, and the beached boat
+- `E` uses the nearest object inside its interaction radius, and the HUD shows that prompt
+- A local inventory in the Zustand store, with add and remove that reject invalid quantities
+- `I` opens and closes the pocket panel
+- Seeded shells, flowers, and mushrooms that can be picked up, added to the inventory, and removed from the world
+
+Explicitly not in this milestone: crafting, day/night, audio, save games.
 
 ## Milestone 5 — Time of day
 

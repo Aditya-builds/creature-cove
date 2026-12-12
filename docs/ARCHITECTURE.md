@@ -15,7 +15,9 @@ src/
     state/                 Zustand store (seed today, sim state later)
     player/                movement, capsule size, and shared pose
     creatures/             species, seeded spawns, and wandering
-    inventory/             reserved
+    inventory/             carried items and quantity rules
+    interaction/           proximity use of landmarks and collectibles
+    collectibles/          seeded shell, flower, and mushroom placements
     simulation/            reserved
   render/
     Scene.tsx              wires the view together
@@ -40,7 +42,7 @@ docs/
   ROADMAP.md
 ```
 
-`src/game/inventory` and `simulation` stay empty until those milestones. Player motion lives in `src/game/player` and does not import Three.js. The matching mesh and Rapier body live in `src/render/player`. Creature homes and wandering live in `src/game/creatures`. Their meshes live in `src/render/creatures`. Per-frame creature motion stays outside Zustand.
+`src/game/simulation` stays empty until a later milestone. Player motion lives in `src/game/player` and does not import Three.js. The matching mesh and Rapier body live in `src/render/player`. Creature homes and wandering live in `src/game/creatures`. Their meshes live in `src/render/creatures`. Per-frame creature motion stays outside Zustand. Interaction range checks also stay outside the store, which only records the current prompt, inventory, and collected ids.
 
 ## Data flow
 
@@ -64,7 +66,7 @@ Gameplay code that needs the ground later should raycast the Rapier trimesh. `sa
 | --- | --- |
 | Colors, island radius, cottage plans | `game/config` |
 | Height, biomes, mesh triangles, scatter | `game/world` |
-| Seed and future clock / selection | `game/state/useCoveStore.ts` |
+| Seed, inventory, and collected ids | `game/state/useCoveStore.ts` |
 | Meshes, materials, shaders, shadows | `src/render` |
 | Labels and prompts | `src/ui` |
 

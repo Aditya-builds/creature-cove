@@ -3,7 +3,9 @@ import { lazy, Suspense } from 'react';
 import { PALETTE } from '../game/config/palette';
 import { PERFORMANCE } from '../game/config/performance';
 import { swayTime } from './materials';
+import { Collectibles } from './collectibles/Collectibles';
 import { Creatures } from './creatures/Creatures';
+import { InteractionDriver } from './interaction/InteractionDriver';
 import { Landmarks } from './landmarks/Landmarks';
 import { Lights } from './lighting/Lights';
 import { Rocks } from './props/Rocks';
@@ -44,6 +46,8 @@ export function Scene() {
       <Plaza />
       <Landmarks />
       <Creatures />
+      <Collectibles />
+      <InteractionDriver />
       <Suspense fallback={null}>
         <IslandPhysics />
       </Suspense>
