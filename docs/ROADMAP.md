@@ -61,11 +61,13 @@ Explicitly not in this milestone: crafting, day/night, audio, save games.
 Implemented:
 
 - A local day clock with a normalized 0–1 time, configurable start time, day length, and speed
-- Clock advance uses frame delta, pauses and resumes with `P`, and wraps at the end of the day
+- Clock advance uses the full frame delta, pauses and resumes with `P`, and wraps at the end of the day
 - Pause state, speed, and day length live in `useCoveStore`; the live time stays outside the store
 - Morning, day, sunset, and night change sun direction, light color, intensity, sky, and fog
 - Cottage windows and lanterns brighten after dusk
 - The HUD shows the current period and whether the clock is paused
+- `npm test` covers wrap, pause, resume, speed, day length, frame-rate agreement, large deltas, periods, and atmosphere continuity
+- Verified locally: typecheck, lint, clock tests, and the production build passed; morning, day, sunset, and night each showed distinct lighting, and night windows glowed
 
 Limitations:
 
@@ -73,6 +75,7 @@ Limitations:
 - The HUD shows the period, not an hour
 - Night stays readable so the island, creatures, and paths remain visible
 - There is no weather, season, or calendar beyond the repeating day cycle
+- A GitHub Actions workflow is in the repo for typecheck, lint, tests, and build; remote runs start after the workflow is pushed
 
 ## Milestone 6 — Remember the island
 

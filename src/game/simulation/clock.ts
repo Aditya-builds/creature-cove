@@ -4,7 +4,6 @@ export const CLOCK = {
   startTime: 0.42,
   dayLength: 180,
   speed: 1,
-  maxStep: 0.25,
 } as const;
 
 export type DayPeriod = 'morning' | 'day' | 'sunset' | 'night';
@@ -24,7 +23,8 @@ export function wrapTime(time: number): number {
 
 /**
  * Advance normalized time by a frame delta.
- * The same elapsed seconds produce the same result at any frame rate.
+ * The full elapsed delta is applied, so the same total seconds produce the
+ * same time at any frame rate, including frames longer than a typical step.
  */
 export function advanceTime(time: number, dt: number, options: ClockOptions): number {
   const current = wrapTime(time);
@@ -32,8 +32,7 @@ export function advanceTime(time: number, dt: number, options: ClockOptions): nu
   if (!Number.isFinite(dt) || dt <= 0) return current;
   const dayLength = options.dayLength > 0 ? options.dayLength : CLOCK.dayLength;
   const speed = Number.isFinite(options.speed) ? Math.max(0, options.speed) : CLOCK.speed;
-  const step = Math.min(dt, CLOCK.maxStep);
-  return wrapTime(current + (step * speed) / dayLength);
+  return wrapTime(current + (dt * speed) / dayLength);
 }
 
 export function dayPeriod(time: number): DayPeriod {

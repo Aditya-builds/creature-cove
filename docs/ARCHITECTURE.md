@@ -42,7 +42,7 @@ docs/
   ROADMAP.md
 ```
 
-`src/game/simulation` holds the day clock. Live time stays outside Zustand and advances from the frame delta. Player motion lives in `src/game/player` and does not import Three.js. The matching mesh and Rapier body live in `src/render/player`. Creature homes and wandering live in `src/game/creatures`. Their meshes live in `src/render/creatures`. Per-frame creature motion stays outside Zustand. Interaction range checks also stay outside the store, which only records the current prompt, inventory, and collected ids.
+`src/game/simulation` holds the day clock. Live time stays outside Zustand and advances from the full frame delta. `npm test` loads those clock functions through Vite and checks the pure calculations. Player motion lives in `src/game/player` and does not import Three.js. The matching mesh and Rapier body live in `src/render/player`. Creature homes and wandering live in `src/game/creatures`. Their meshes live in `src/render/creatures`. Per-frame creature motion stays outside Zustand. Interaction range checks also stay outside the store, which only records the current prompt, inventory, and collected ids.
 
 ## Data flow
 
