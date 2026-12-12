@@ -1,0 +1,69 @@
+# Roadmap
+
+Milestone 1 is the island. Later milestones add someone to walk it, creatures to live on it, and the small loops of a life sim. Each one should land as its own change. None of them require a server.
+
+## Milestone 1 — The island (this change)
+
+Implemented:
+
+- Seeded low-poly island: sandy beach, grassy hills, forest floor, dirt path, stone plaza
+- Rocky brim and underside so the landmass reads as a chunk of earth in the sea
+- Animated faceted water, gradient sky, fog, drifting clouds, a few birds
+- Three cottages (coral, butter, lilac) around a fountain plaza, with lanterns, a sign, a dock, a beached boat, and a picnic spot
+- Instanced trees (round, pine, blossom), rocks, grass, flowers, bushes, reeds, mushrooms, shells
+- Orbit camera with damping and a target clamped to the island
+- Static Rapier trimesh collider, ready for a character controller
+- Performance caps in `game/config/performance.ts`
+
+Explicitly not in this milestone: a player, creatures, inventory, crafting, day/night, audio, save games.
+
+## Milestone 2 — Walk the cove
+
+- Third-person character in `src/game/player` and `src/render/player`
+- A kinematic or dynamic Rapier body on the existing trimesh
+- Camera that follows, with the orbit rig as a fallback
+- Footing on slopes, the dock, and the plaza
+
+## Milestone 3 — Creatures
+
+- Species records and spawn tables in `src/game/creatures`
+- A handful of cozy creatures placed by biome (forest, beach, meadow)
+- Idle motion only: wander inside a radius, react to nothing yet
+- Instanced or small unique meshes in `src/render/creatures`
+
+## Milestone 4 — Hands and pockets
+
+- `src/game/interaction`: ray or proximity use of cottages, the sign, the boat
+- `src/game/inventory`: a small carried list in the Zustand store
+- UI in `src/ui` for the pocket, still local, still no account
+
+## Milestone 5 — Time of day
+
+- A clock in `useCoveStore`, advanced by the frame delta and not by the network
+- The lighting rig in `render/lighting` reads that clock
+- Window emissives and lanterns matter after dusk
+- Fog and sky colors come from the same palette, shifted by time
+
+## Milestone 6 — Remember the island
+
+- Save seed plus sim state to `localStorage`
+- Version the save so a later milestone can migrate it
+- Still no backend
+
+## Milestone 7 — Feel
+
+- A small set of generated or tiny local audio clips (wind, water, footsteps). No streaming service
+- Quality preset that drops the shadow map and DPR further for weaker GPUs
+- Capture the orbit and follow cameras for screenshots inside the game
+
+## Implementation notes for milestone 1
+
+The order of work was:
+
+1. Pure world math first (`height`, `terrain`, `scatter`, `village`) so the picture could change without rewriting React.
+2. One `WorldLayout` value, memoized from the seed, passed through context inside the canvas.
+3. Instanced nature and unique buildings as separate render modules.
+4. Lighting, water, and sky tuned against screenshots, not against a debug grid.
+5. Rapier added as a fixed collider only, loaded lazily so the view appears before WASM.
+
+Landmarks are composed. Dressing is seeded. That split is worth keeping: a new cottage belongs in `layout.ts`, a new patch of flowers belongs in `scatter.ts`.
